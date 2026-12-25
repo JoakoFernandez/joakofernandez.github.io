@@ -507,6 +507,7 @@ html:not(.js) .js-only { display: none; }
 @media (max-width: 600px) { .skills > div { grid-template-columns: minmax(0, 1fr); } }
 
 .c-contact p { margin: 16px 0 0; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 20px 24px; margin: 24px 0 0; padding: 4px; list-style: none; }
 .c-contact .btn { text-transform: none; letter-spacing: .02em; }
 
 .c-foot { margin-block-start: 48px; }

@@ -881,7 +881,9 @@
     const found = L.blocks.filter(b => b.found).length, total = L.blocks.length;
     const body = [el('p', {}, `You found ${found} of ${total} projects and fixed ${stats.bugs} ${stats.bugs === 1 ? 'bug' : 'bugs'}. Thanks for playing!`)];
     if (found < total) body.push(el('p', {}, 'Missed some? Every project is also listed in the classic view.'));
-    body.push(el('p', {}, 'Want to talk? Find me on GitHub: ', el('a', { href: GITHUB, target: '_blank', rel: 'noopener' }, 'github.com/JoakoFernandez'), '.'));
+    const contact = Object.fromEntries($$('#contact [data-contact]').map(a => [a.dataset.contact, a]));
+    const link = (key, label) => el('a', { href: contact[key]?.href ?? GITHUB, ...(key === 'email' ? {} : { target: '_blank', rel: 'noopener' }) }, label);
+    body.push(el('p', {}, 'Want to talk? Email me at ', link('email', contact.email?.textContent.trim() ?? ''), ', or find me on ', link('linkedin', 'LinkedIn'), ' and ', link('github', 'GitHub'), '.'));
     const again = choice('Play again', 'again', true);
     openCard('end', '¡Gracias por jugar!', Art.coin[0], body, [again, choice('Classic view', 'classic')], again);
     announce(`Level complete. You found ${found} of ${total} projects.`);

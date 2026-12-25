@@ -29,7 +29,7 @@ The portfolio is itself a project: a hand-built canvas platformer with original 
 - Classic view (confirmed) with the same content, reachable from anywhere in the game, used by default for visitors who prefer reduced motion, and readable without JavaScript.
 - Original art only (confirmed): genre mechanics from Mario-style platformers, but no Nintendo characters, sprites, music, level layouts or names.
 - Public repositories only (confirmed); the private `churn-predictor` repo is excluded.
-- Contact: GitHub only. The user approved the plan without supplying an email or LinkedIn; do not publish the account email.
+- Contact: email (joacomanufernan@gmail.com), LinkedIn and GitHub, published at the user's request on 2026-12-25. LinkedIn's "open to work" status is visible to recruiters only there; never publish it here.
 
 ## Brand Commitments
 
