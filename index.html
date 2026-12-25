@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Joaquín Fernández · Portfolio</title>
+  <meta name="description" content="Computer Science student from Paraguay. Play through my projects as a retro platformer, or read them in the classic view.">
+  <meta name="theme-color" content="#3cbcfc">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Joaquín Fernández · Portfolio">
+  <meta property="og:description" content="Play through my projects as a retro platformer, or read them in the classic view.">
+  <meta property="og:url" content="https://joakofernandez.github.io/">
+  <meta property="og:image" content="https://joakofernandez.github.io/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/press-start-2p-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Pick the view before first paint: #classic, or a reduced-motion preference, opens the classic view.
+    (function () {
+      var d = document.documentElement, h = location.hash;
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      d.className += ' js';
+      d.setAttribute('data-view', h === '#classic' ? 'classic' : h === '#play' ? 'game' : calm ? 'classic' : 'game');
+    })();
+  </script>
+  <script src="art.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 8 7"><path d="M4 0h1v1H4zM4 1h2v1H4zM0 2h7v1H0zM0 3h8v1H0zM0 4h7v1H0zM4 5h2v1H4zM4 6h1v1H4z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 8 7"><path d="M3 0h1v1H3zM2 1h2v1H2zM5 1h1v1H5zM0 2h4v3H0zM6 2h1v3H6zM2 5h2v1H2zM5 5h1v1H5zM3 6h1v1H3z"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 8 7"><path d="M3 0h1v1H3zM2 1h2v1H2zM0 2h4v3H0zM2 5h2v1H2zM3 6h1v1H3zM5 2h1v1H5zM7 2h1v1H7zM6 3h1v1H6zM5 4h1v1H5zM7 4h1v1H7z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 8 7"><path d="M0 0h2v1H0zM3 0h5v1H3zM0 3h2v1H0zM3 3h5v1H3zM0 6h2v1H0zM3 6h5v1H3z"/></symbol>
+    <symbol id="i-out" viewBox="0 0 7 7"><path d="M3 0h4v1H3zM5 1h2v1H5zM4 2h1v1H4zM6 2h1v2H6zM3 3h1v1H3zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z"/></symbol>
+  </svg>
+
+  <div class="game" id="game">
+    <section class="plate" id="plate" aria-labelledby="plate-name">
+      <h1 id="plate-name">Joaquín Fernández</h1>
+      <p class="plate-role">CS student · Paraguay</p>
+      <p class="plate-intro">I build things end to end: offline-first apps, backend services, ML pipelines and tiny models on microcontrollers.</p>
+      <div class="plate-actions">
+        <p class="press">
+          <span class="press-keys">Press <kbd><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg><span class="sr-only">the right arrow key</span></kbd> to play</span>
+          <span class="press-touch">Tap <kbd><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg><span class="sr-only">the right button</span></kbd> to play</span>
+        </p>
+        <a class="btn btn-ghost" href="#classic">Classic view</a>
+      </div>
+    </section>
+
+    <div class="viewport" id="viewport">
+      <canvas id="screen" aria-hidden="true"></canvas>
+    </div>
+
+    <header class="hud">
+      <ul class="stats" aria-label="Progress">
+        <li><span class="hud-icon" id="hud-block" aria-hidden="true"></span><span id="stat-projects">0/5</span><span class="sr-only"> projects found</span></li>
+        <li><span class="hud-icon" id="hud-coin" aria-hidden="true"></span><span id="stat-coins">0</span><span class="sr-only"> coins</span></li>
+        <li><span class="hud-icon" id="hud-bug" aria-hidden="true"></span><span id="stat-bugs">0</span><span class="sr-only"> bugs fixed</span></li>
+      </ul>
+      <div class="hud-actions">
+        <button class="btn btn-icon" id="sound" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-mute"/></svg><span class="sr-only">Sound</span></button>
+        <a class="btn hud-classic" href="#classic"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="btn-label">Classic view</span></a>
+      </div>
+    </header>
+
+    <p class="hint" id="hint">
+      <kbd><svg class="i flip" aria-hidden="true"><use href="#i-arrow"/></svg><span class="sr-only">Left</span></kbd><kbd><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg><span class="sr-only">Right</span></kbd> move
+      <span class="sep"></span><kbd>Space</kbd> jump
+      <span class="sep"></span><kbd><svg class="i down" aria-hidden="true"><use href="#i-arrow"/></svg><span class="sr-only">Down</span></kbd> enter a pipe
+      <span class="sep"></span><kbd>Enter</kbd> open the block above you
+    </p>
+
+    <div class="pad" id="pad" aria-hidden="true">
+      <div class="pad-group">
+        <button type="button" tabindex="-1" data-act="left"><svg class="i flip"><use href="#i-arrow"/></svg></button>
+        <button type="button" tabindex="-1" data-act="right"><svg class="i"><use href="#i-arrow"/></svg></button>
+      </div>
+      <div class="pad-group">
+        <button type="button" tabindex="-1" data-act="down" class="pad-small"><svg class="i down"><use href="#i-arrow"/></svg></button>
+        <button type="button" tabindex="-1" data-act="jump" class="pad-jump"><svg class="i up"><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+
+    <p class="sr-only" id="announce" aria-live="polite"></p>
+  </div>
+
+  <dialog class="card" id="card" aria-labelledby="card-title" closedby="any">
+    <div class="card-head">
+      <span class="card-icon" id="card-icon" aria-hidden="true"></span>
+      <h1 id="card-title"></h1>
+    </div>
+    <div class="card-body" id="card-body"></div>
+    <form method="dialog" class="card-actions" id="card-actions"></form>
+  </dialog>
+
+  <main class="classic" id="classic" tabindex="-1">
+    <header class="c-head">
+      <canvas id="c-sky" aria-hidden="true"></canvas>
+      <div class="c-wrap">
+        <h1>Joaquín Fernández</h1>
+        <p class="c-role">Computer Science student · Paraguay</p>
+        <p class="c-intro">I like building things end to end: offline-first apps, backend services, machine-learning pipelines, and small ML models that run on microcontrollers. Here is what I have built so far.</p>
+        <p class="c-actions">
+          <a class="btn js-only" href="#play">Play the level</a>
+          <a class="btn btn-ghost" href="https://github.com/JoakoFernandez">GitHub profile</a>
+        </p>
+      </div>
+    </header>
+
+    <section class="c-section" id="projects" aria-labelledby="projects-title">
+      <div class="c-wrap">
+        <h2 id="projects-title">Projects</h2>
+
+        <article class="project" id="consientemente" data-label="CONSIENTEMENTE" data-icon="calendar">
+          <span class="icon" aria-hidden="true"></span>
+          <div class="project-text">
+            <h3>Consientemente</h3>
+            <p class="pitch">A practice-management app for a psychologist in Paraguay: patients, calendar, payments and reports, with every record encrypted on the professional's own computer.</p>
+            <ul class="highlights">
+              <li>Runs in the browser and as a Windows desktop app (Electron) with a one-click installer, daily automatic backups and auto-update from GitHub Releases.</li>
+              <li>All data is encrypted at rest with AES-256-GCM, with an app lock, a recovery code and password-protected backups.</li>
+              <li>A hexagonal TypeScript core is shared by the app and the API. The calendar knows Paraguay's national holidays, and the interface comes in Spanish, English and Italian.</li>
+            </ul>
+            <ul class="tech" aria-label="Stack">
+              <li>TypeScript</li><li>Expo / React Native Web</li><li>Electron</li><li>Zustand</li><li>Vitest</li>
+            </ul>
+            <a class="repo" href="https://github.com/JoakoFernandez/ConsientementeAPP">Consientemente on GitHub</a>
+          </div>
+        </article>
+
+        <article class="project" id="pds-error-classifier" data-label="ERROR CLASSIFIER" data-icon="card">
+          <span class="icon" aria-hidden="true"></span>
+          <div class="project-text">
+            <h3>PDS Error Classifier</h3>
+            <p class="pitch">A microservice between a payment system and its frontend that turns cryptic errors like <code>Error 504</code> or <code>CARD_DECLINED</code> into calm messages with clear next steps, so users fix the problem instead of calling support.</p>
+            <ul class="highlights">
+              <li>Four layers: a static map of 28+ known codes, a Redis cache, an OpenAI fallback for unknown codes, and a safe default that always answers.</li>
+              <li>Every response carries a title, an empathetic message, one to three suggested actions, an escalation flag and a support reference code.</li>
+              <li>Zod validation, structured Winston logs, Jest tests and Docker Compose, plus a small dashboard and error simulator.</li>
+            </ul>
+            <ul class="tech" aria-label="Stack">
+              <li>Node.js</li><li>TypeScript</li><li>Express</li><li>Redis</li><li>OpenAI API</li><li>Docker</li><li>Jest</li>
+            </ul>
+            <a class="repo" href="https://github.com/JoakoFernandez/PDS_ErrorClassifier">PDS Error Classifier on GitHub</a>
+          </div>
+        </article>
+
+        <article class="project" id="github-churn-predictor" data-label="CHURN PREDICTOR" data-icon="chart">
+          <span class="icon" aria-hidden="true"></span>
+          <div class="project-text">
+            <h3>GitHub Churn Predictor</h3>
+            <p class="pitch">Predicts whether a GitHub user has stopped contributing, using only public signals: how recently they pushed, their repositories and stars, and their place in the follower network.</p>
+            <ul class="highlights">
+              <li>A scraper for the GitHub REST API feeds 16 engineered features, compared with four selection methods (ANOVA F-test, RFE, decision tree and random forest).</li>
+              <li>A scikit-learn random-forest pipeline, with and without PCA, plus an SVD recommender that suggests similar users for re-engagement.</li>
+              <li>Served by a FastAPI app with an HTML form and Swagger docs, packaged with Docker. It is a proof of concept on a 15-user sample, and the report explains why accuracy saturates at that size.</li>
+            </ul>
+            <ul class="tech" aria-label="Stack">
+              <li>Python</li><li>scikit-learn</li><li>pandas</li><li>NetworkX</li><li>FastAPI</li><li>Docker</li>
+            </ul>
+            <a class="repo" href="https://github.com/JoakoFernandez/GitHub_ChurnPredictor">GitHub Churn Predictor on GitHub</a>
+          </div>
+        </article>
+
+        <article class="project" id="form-coach" data-label="FORM COACH" data-icon="device">
+          <span class="icon" aria-hidden="true"></span>
+          <div class="project-text">
+            <h3>Leg-Extension Form Coach</h3>
+            <p class="pitch">A Wio Terminal clipped to a gym machine that grades every leg-extension rep as too slow, correct or too fast, in real time, and only counts the good ones.</p>
+            <ul class="highlights">
+              <li>An Edge Impulse model reads two-second windows of 100 Hz accelerometer data and classifies them every 250 ms.</li>
+              <li>A rep state machine tracks the arm angle from gravity and combines the votes: a green screen and a chime for a good rep, a red screen and a buzz for a bad one.</li>
+              <li>Final project for Embedded Systems at NTUST. The repo also holds the course labs: Blynk IoT dashboards and a Teachable Machine model on TensorFlow Lite.</li>
+            </ul>
+            <ul class="tech" aria-label="Stack">
+              <li>C++</li><li>Arduino</li><li>Edge Impulse</li><li>TinyML</li><li>Wio Terminal</li>
+            </ul>
+            <a class="repo" href="https://github.com/JoakoFernandez/Embedded_Systems_Classes_and_Project-/tree/main/Leg-Extension-Form-Coach-EdgeImpulse">Form Coach on GitHub</a>
+          </div>
+        </article>
+
+        <article class="project" id="chinese-snake" data-label="CHINESE SNAKE" data-icon="snake">
+          <span class="icon" aria-hidden="true"></span>
+          <div class="project-text">
+            <h3>Chinese Snake</h3>
+            <p class="pitch">A snake game for learning Chinese vocabulary: a word appears at the top, and you steer the snake to eat its correct translation.</p>
+            <ul class="highlights">
+              <li>Three modes: Chinese to English, English to Chinese, and a mixed challenge.</li>
+              <li>Over 100 words, queued direction input for tight controls, and feedback on wrong answers.</li>
+            </ul>
+            <ul class="tech" aria-label="Stack">
+              <li>React</li><li>Vite</li><li>Tailwind CSS</li>
+            </ul>
+            <a class="repo" href="https://github.com/JoakoFernandez/chinese-snake-game">Chinese Snake on GitHub</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="c-section" id="skills" aria-labelledby="skills-title">
+      <div class="c-wrap">
+        <h2 id="skills-title">Skills</h2>
+        <dl class="skills">
+          <div><dt>Languages</dt><dd><ul><li data-step="5">TypeScript</li><li>JavaScript</li><li data-step="3">Python</li><li data-step="2">C++</li></ul></dd></div>
+          <div><dt>Apps and frontend</dt><dd><ul><li data-step="4">React</li><li>React Native / Expo</li><li>Electron</li><li>Tailwind CSS</li><li>Vite</li></ul></dd></div>
+          <div><dt>Backend</dt><dd><ul><li data-step="6">Node.js</li><li>Express</li><li data-step="7">FastAPI</li><li>Redis</li><li>Prisma</li></ul></dd></div>
+          <div><dt>Data and ML</dt><dd><ul><li data-step="8">scikit-learn</li><li>pandas</li><li>NetworkX</li><li>Jupyter</li><li>Edge Impulse</li></ul></dd></div>
+          <div><dt>Hardware and tooling</dt><dd><ul><li data-step="1">Arduino</li><li data-step="9">Docker</li><li>Git</li><li>GitHub Actions</li><li>Jest</li><li>Vitest</li></ul></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="c-section c-contact" id="contact" aria-labelledby="contact-title">
+      <div class="c-wrap">
+        <h2 id="contact-title">Contact</h2>
+        <p>Find me on GitHub, where everything I publish lives.</p>
+        <p><a class="btn" href="https://github.com/JoakoFernandez">github.com/JoakoFernandez</a></p>
+      </div>
+    </section>
+
+    <footer class="c-foot">
+      <canvas id="c-land" aria-hidden="true"></canvas>
+      <div class="c-earth">
+        <div class="c-wrap">
+          <p>Built with plain HTML, CSS and JavaScript: a small canvas engine, original pixel art, no libraries. Fonts: Press Start 2P and Pixelify Sans (SIL Open Font License). <a href="https://github.com/JoakoFernandez/joakofernandez.github.io">Source</a></p>
+        </div>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

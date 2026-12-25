@@ -1,0 +1,5 @@
+# GitHub Pages serves the static files as they are; these are repository docs, not pages.
+exclude:
+  - README.md
+  - PRODUCT.md
+  - DESIGN.md
